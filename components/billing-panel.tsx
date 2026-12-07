@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { PaymentNotice } from "@/lib/billing";
@@ -17,31 +18,36 @@ export function BillingPanel({
   planName: string;
   statusLabel: string;
 }) {
-  const shown = useRef<string | null>(null);
+  const router = useRouter();
   const dismissed = useRef(false);
+  const displayed = useRef(false);
   const [pending, setPending] = useState<string | null>(null);
-  const [banner, setBanner] = useState(notice);
+  const [banner, setBanner] = useState<PaymentNotice | null>(null);
   const paidPlans = plans.filter((plan) => plan.code !== "free");
 
   useEffect(() => {
-    if (dismissed.current) return;
-    setBanner(notice);
-    if (!notice || !noticeKey || shown.current === noticeKey) return;
-    shown.current = noticeKey;
+    if (dismissed.current || !notice || !noticeKey) return;
 
     const storageKey = `routede-notice:${noticeKey}`;
     const alreadyShown = window.sessionStorage.getItem(storageKey) === "shown";
-    if (!alreadyShown) {
-      window.sessionStorage.setItem(storageKey, "shown");
-      if (notice.tone === "success") toast.success(notice.title, { description: notice.body });
-      else if (notice.tone === "error") toast.error(notice.title, { description: notice.body });
-      else toast.message(notice.title, { description: notice.body });
+    if (alreadyShown && !displayed.current) {
+      setBanner(null);
+      toast.dismiss();
+    } else {
+      if (!alreadyShown) {
+        window.sessionStorage.setItem(storageKey, "shown");
+        if (notice.tone === "success") toast.success(notice.title, { description: notice.body });
+        else if (notice.tone === "error") toast.error(notice.title, { description: notice.body });
+        else toast.message(notice.title, { description: notice.body });
+      }
+      displayed.current = true;
+      setBanner(notice);
     }
 
-    if (window.location.pathname === "/billing" && window.location.search) {
-      window.history.replaceState(null, "", "/billing");
+    if (window.location.search) {
+      router.replace("/billing", { scroll: false });
     }
-  }, [notice, noticeKey]);
+  }, [notice, noticeKey, router]);
 
   async function startCheckout(planCode: PaidPlanCode, provider: "stripe" | "flutterwave") {
     const key = `${provider}:${planCode}`;

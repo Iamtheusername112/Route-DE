@@ -52,7 +52,13 @@ export default async function DashboardPage() {
           <p className="mt-2 text-2xl font-semibold text-[#0F5132]">{plan?.name ?? "Free"}</p>
           <p className="mt-1 text-sm text-stone-700">
             {active && user.currentPeriodEnd
-              ? `Active until ${user.currentPeriodEnd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`
+              ? `Active until ${user.currentPeriodEnd.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}${
+                  user.paymentProvider === "flutterwave"
+                    ? " · Flutterwave"
+                    : user.paymentProvider === "stripe"
+                      ? " · Stripe"
+                      : ""
+                }`
               : "Free includes 2 lifetime AI reviews."}
           </p>
           <Link href="/billing" className="mt-3 inline-flex text-sm font-medium text-[#0F5132] underline-offset-4 hover:underline">

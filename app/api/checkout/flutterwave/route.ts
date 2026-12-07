@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth";
-import { requestOrigin } from "@/lib/billing";
+import { markPaymentFailed, recordPendingFlutterwave, requestOrigin } from "@/lib/billing";
 import { isPaidPlanCode, nairaAmount, paidPlan } from "@/lib/plans";
 
 const requestSchema = z.object({
@@ -36,6 +36,7 @@ export async function POST(req: Request) {
     const plan = paidPlan(planCode);
     const txRef = `routede_${crypto.randomUUID()}`;
     const origin = requestOrigin(req);
+    await recordPendingFlutterwave({ userId: user.id, txRef, planCode });
 
     let payload: unknown;
     try {
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
           tx_ref: txRef,
           amount: nairaAmount(planCode),
           currency: "NGN",
-          redirect_url: `${origin}/billing?checkout=success`,
+          redirect_url: `${origin}/billing?provider=flutterwave`,
           customer: { email: user.email, name: user.fullName },
           meta: { userId: user.id, planCode },
           customizations: {
@@ -60,9 +61,11 @@ export async function POST(req: Request) {
       });
       payload = await response.json();
       if (!response.ok) {
+        await markPaymentFailed(txRef);
         return NextResponse.json({ ok: false, error: "Something went wrong" }, { status: 500 });
       }
     } catch {
+      await markPaymentFailed(txRef);
       return NextResponse.json({ ok: false, error: "Something went wrong" }, { status: 500 });
     }
 
@@ -78,6 +81,7 @@ export async function POST(req: Request) {
         : "";
 
     if (!link.startsWith("https://")) {
+      await markPaymentFailed(txRef);
       return NextResponse.json({ ok: false, error: "Something went wrong" }, { status: 500 });
     }
 

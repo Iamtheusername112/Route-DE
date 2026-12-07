@@ -3,16 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import type { PaymentNotice } from "@/lib/billing";
 import { formatPlanPrice, plans, type PaidPlanCode } from "@/lib/plans";
-
-type Notice = "success" | "cancel" | null;
 
 export function BillingPanel({
   notice,
   planName,
   statusLabel,
 }: {
-  notice: Notice;
+  notice: PaymentNotice | null;
   planName: string;
   statusLabel: string;
 }) {
@@ -23,11 +22,9 @@ export function BillingPanel({
   useEffect(() => {
     if (shown.current || !notice) return;
     shown.current = true;
-    if (notice === "success") {
-      toast.success("Payment submitted. Your plan updates when the provider confirms it.");
-    } else {
-      toast.message("Checkout was canceled");
-    }
+    if (notice.tone === "success") toast.success(notice.title, { description: notice.body });
+    else if (notice.tone === "error") toast.error(notice.title, { description: notice.body });
+    else toast.message(notice.title, { description: notice.body });
   }, [notice]);
 
   async function startCheckout(planCode: PaidPlanCode, provider: "stripe" | "flutterwave") {
@@ -63,8 +60,21 @@ export function BillingPanel({
     }
   }
 
+  const noticeClass =
+    notice?.tone === "success"
+      ? "bg-emerald-50 ring-emerald-200"
+      : notice?.tone === "error"
+        ? "bg-red-50 ring-red-200"
+        : "bg-stone-100 ring-stone-200";
+
   return (
     <div className="grid gap-6">
+      {notice ? (
+        <article role="status" className={`rounded-xl p-5 ring-1 ${noticeClass}`}>
+          <h2 className="text-lg font-semibold text-stone-950">{notice.title}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-stone-700">{notice.body}</p>
+        </article>
+      ) : null}
       <article className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
         <h2 className="text-sm font-medium text-stone-700">Current plan</h2>
         <p className="mt-2 text-2xl font-semibold text-[#0F5132]">{planName}</p>

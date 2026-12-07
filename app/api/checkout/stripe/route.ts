@@ -53,7 +53,7 @@ export async function POST(req: Request) {
           },
         },
       ],
-      success_url: `${origin}/billing?checkout=success`,
+      success_url: `${origin}/billing?provider=stripe&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/billing?checkout=cancel`,
       client_reference_id: user.id,
       metadata: { userId: user.id, planCode },

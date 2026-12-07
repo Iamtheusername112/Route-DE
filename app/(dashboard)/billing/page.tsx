@@ -80,7 +80,12 @@ export default async function BillingPage({
         Pro renews every 30 days. Sprint covers 90 days. The plan changes when Stripe or Flutterwave confirms the payment.
       </p>
       <div className="mt-8">
-        <BillingPanel notice={notice} planName={plan?.name ?? "Free"} statusLabel={statusLabel} />
+        <BillingPanel
+          notice={notice}
+          noticeKey={params.tx_ref || params.transaction_id || params.session_id || params.status || params.checkout || ""}
+          planName={plan?.name ?? "Free"}
+          statusLabel={statusLabel}
+        />
       </div>
     </main>
   );

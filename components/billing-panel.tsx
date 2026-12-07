@@ -8,27 +8,46 @@ import { formatPlanPrice, plans, type PaidPlanCode } from "@/lib/plans";
 
 export function BillingPanel({
   notice,
+  noticeKey,
   planName,
   statusLabel,
 }: {
   notice: PaymentNotice | null;
+  noticeKey: string;
   planName: string;
   statusLabel: string;
 }) {
-  const shown = useRef(false);
+  const shown = useRef<string | null>(null);
+  const dismissed = useRef(false);
   const [pending, setPending] = useState<string | null>(null);
+  const [banner, setBanner] = useState(notice);
   const paidPlans = plans.filter((plan) => plan.code !== "free");
 
   useEffect(() => {
-    if (shown.current || !notice) return;
-    shown.current = true;
-    if (notice.tone === "success") toast.success(notice.title, { description: notice.body });
-    else if (notice.tone === "error") toast.error(notice.title, { description: notice.body });
-    else toast.message(notice.title, { description: notice.body });
-  }, [notice]);
+    if (dismissed.current) return;
+    setBanner(notice);
+    if (!notice || !noticeKey || shown.current === noticeKey) return;
+    shown.current = noticeKey;
+
+    const storageKey = `routede-notice:${noticeKey}`;
+    const alreadyShown = window.sessionStorage.getItem(storageKey) === "shown";
+    if (!alreadyShown) {
+      window.sessionStorage.setItem(storageKey, "shown");
+      if (notice.tone === "success") toast.success(notice.title, { description: notice.body });
+      else if (notice.tone === "error") toast.error(notice.title, { description: notice.body });
+      else toast.message(notice.title, { description: notice.body });
+    }
+
+    if (window.location.pathname === "/billing" && window.location.search) {
+      window.history.replaceState(null, "", "/billing");
+    }
+  }, [notice, noticeKey]);
 
   async function startCheckout(planCode: PaidPlanCode, provider: "stripe" | "flutterwave") {
     const key = `${provider}:${planCode}`;
+    dismissed.current = true;
+    setBanner(null);
+    toast.dismiss();
     setPending(key);
     try {
       const response = await fetch(provider === "stripe" ? "/api/checkout/stripe" : "/api/checkout/flutterwave", {
@@ -51,7 +70,6 @@ export function BillingPanel({
         toast.error("Could not start checkout");
         return;
       }
-      toast.success(provider === "stripe" ? "Opening Stripe checkout" : "Opening Flutterwave checkout");
       window.location.assign(url);
     } catch {
       toast.error("Could not start checkout");
@@ -61,18 +79,18 @@ export function BillingPanel({
   }
 
   const noticeClass =
-    notice?.tone === "success"
+    banner?.tone === "success"
       ? "bg-emerald-50 ring-emerald-200"
-      : notice?.tone === "error"
+      : banner?.tone === "error"
         ? "bg-red-50 ring-red-200"
         : "bg-stone-100 ring-stone-200";
 
   return (
     <div className="grid gap-6">
-      {notice ? (
+      {banner ? (
         <article role="status" className={`rounded-xl p-5 ring-1 ${noticeClass}`}>
-          <h2 className="text-lg font-semibold text-stone-950">{notice.title}</h2>
-          <p className="mt-1 text-sm leading-relaxed text-stone-700">{notice.body}</p>
+          <h2 className="text-lg font-semibold text-stone-950">{banner.title}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-stone-700">{banner.body}</p>
         </article>
       ) : null}
       <article className="rounded-xl bg-white p-5 ring-1 ring-stone-200">

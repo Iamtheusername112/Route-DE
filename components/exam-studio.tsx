@@ -34,6 +34,40 @@ type GradeResponse = {
   modelAnswerDe: string;
 };
 
+function ScenarioButton({
+  scenario,
+  active,
+  onChoose,
+  compact = false,
+}: {
+  scenario: StudioScenario;
+  active: boolean;
+  onChoose: (id: number) => void;
+  compact?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onChoose(scenario.id)}
+      aria-pressed={active}
+      className={
+        active
+          ? `w-full rounded-xl bg-[#0F5132] px-3 text-left text-white ${compact ? "flex h-11 items-center" : "py-3"}`
+          : `w-full rounded-xl bg-white px-3 text-left ring-1 ring-stone-200 hover:ring-[#0F5132] ${compact ? "flex h-11 items-center" : "py-3"}`
+      }
+    >
+      <span className={`block text-sm font-medium ${compact ? "truncate" : ""}`}>{scenario.title}</span>
+      {compact ? null : (
+        <span className={`mt-1 block text-xs ${active ? "text-emerald-100" : "text-stone-600"}`}>
+          {scenario.level} · {scenarioCategoryLabel(scenario.category)}
+          {scenario.isFreePreview ? " · Free preview" : ""}
+          {scenario.locked ? " · Full studio" : ""}
+        </span>
+      )}
+    </button>
+  );
+}
+
 const fieldClass =
   "min-h-40 w-full rounded-lg border border-input bg-white px-3 py-2 text-base text-stone-950 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
 
@@ -53,6 +87,14 @@ export function ExamStudio({ scenarios }: { scenarios: StudioScenario[] }) {
     setSelectedId(id);
     setResult(null);
     setAnswer("");
+  }
+
+  function onFilter(value: string) {
+    setFilter(value);
+    const next = value === "all" ? scenarios : scenarios.filter((scenario) => scenario.category === value);
+    if (next.length > 0 && !next.some((scenario) => scenario.id === selectedId)) {
+      choose(next[0].id);
+    }
   }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -88,16 +130,16 @@ export function ExamStudio({ scenarios }: { scenarios: StudioScenario[] }) {
     return <p className="text-stone-700">No Fallbeispiele are available yet.</p>;
   }
 
-  return (
-    <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+  function categoryField(id: string) {
+    return (
       <div>
-        <label htmlFor="category" className="text-sm font-medium text-stone-800">
+        <label htmlFor={id} className="text-sm font-medium text-stone-800">
           Category
         </label>
         <select
-          id="category"
+          id={id}
           value={filter}
-          onChange={(event) => setFilter(event.target.value)}
+          onChange={(event) => onFilter(event.target.value)}
           className="mt-2 h-11 w-full rounded-lg border border-input bg-white px-3 text-sm text-stone-950"
         >
           <option value="all">All categories</option>
@@ -107,41 +149,45 @@ export function ExamStudio({ scenarios }: { scenarios: StudioScenario[] }) {
             </option>
           ))}
         </select>
-        <ul className="mt-3 grid gap-2">
-          {visible.map((scenario) => {
-            const active = scenario.id === selected.id;
-            return (
-              <li key={scenario.id}>
-                <button
-                  type="button"
-                  onClick={() => choose(scenario.id)}
-                  aria-pressed={active}
-                  className={
-                    active
-                      ? "w-full rounded-xl bg-[#0F5132] px-3 py-3 text-left text-white"
-                      : "w-full rounded-xl bg-white px-3 py-3 text-left ring-1 ring-stone-200 hover:ring-[#059669]"
-                  }
-                >
-                  <span className="block text-sm font-medium">{scenario.title}</span>
-                  <span className={`mt-1 block text-xs ${active ? "text-emerald-100" : "text-stone-600"}`}>
-                    {scenario.level} · {scenarioCategoryLabel(scenario.category)}
-                    {scenario.isFreePreview ? " · Free preview" : ""}
-                    {scenario.locked ? " · Full studio" : ""}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid min-w-0 gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div className="min-w-0 lg:hidden">
+        {categoryField("category-mobile")}
+        <ul aria-label="Drills" className="mt-3 flex w-full min-w-0 gap-2 overflow-x-auto pb-1">
+          {visible.map((scenario) => (
+            <li key={scenario.id} className="w-52 shrink-0">
+              <ScenarioButton scenario={scenario} active={scenario.id === selected.id} onChoose={choose} compact />
+            </li>
+          ))}
         </ul>
       </div>
 
-      <section className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
-        <p className="text-sm font-medium text-[#059669]">
+      <div className="hidden lg:block">
+        {categoryField("category")}
+        <ul className="mt-3 grid gap-2">
+          {visible.map((scenario) => (
+            <li key={scenario.id}>
+              <ScenarioButton scenario={scenario} active={scenario.id === selected.id} onChoose={choose} />
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <section className="min-w-0 rounded-xl bg-white p-5 ring-1 ring-stone-200">
+        <p className="text-sm font-medium text-[#0F5132]">
           {selected.level} · {scenarioCategoryLabel(selected.category)}
         </p>
         <h2 className="mt-1 text-xl font-semibold text-stone-950">{selected.title}</h2>
         <p className="mt-4 whitespace-pre-wrap text-base leading-relaxed text-stone-900">{selected.promptDe}</p>
-        <p className="mt-3 text-sm leading-relaxed text-stone-700">Hint: {selected.promptEnHint}</p>
+        <p className="mt-3 hidden text-sm leading-relaxed text-stone-700 lg:block">Hint: {selected.promptEnHint}</p>
+        <details className="mt-3 lg:hidden">
+          <summary className="cursor-pointer text-sm font-medium text-[#0F5132]">English hint</summary>
+          <p className="mt-2 text-sm leading-relaxed text-stone-700">{selected.promptEnHint}</p>
+        </details>
 
         {selected.locked ? (
           <div className="mt-6 rounded-lg bg-emerald-50 px-4 py-4">

@@ -31,12 +31,13 @@ export default async function ExamStudioPage() {
   }));
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-semibold text-stone-950">Exam studio</h1>
-      <p className="mt-2 max-w-2xl text-base text-stone-700">
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <h1 className="text-2xl font-semibold text-stone-950 sm:text-3xl">Exam studio</h1>
+      <p className="mt-2 text-base text-stone-700 sm:hidden">Pick a drill and write your answer under the case.</p>
+      <p className="mt-2 hidden max-w-2xl text-base text-stone-700 sm:block">
         Read the Fallbeispiel, write the handover or the note in German, and get a review of the language and the clinical point.
       </p>
-      <div className="mt-8">
+      <div className="mt-5 sm:mt-8">
         <ExamStudio scenarios={scenarios} />
       </div>
     </main>

@@ -32,6 +32,7 @@ export function CvBuilder({
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState(documents);
   const [current, setCurrent] = useState<SavedDocument | null>(documents[0] ?? null);
+  const [writing, setWriting] = useState(documents.length === 0);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -68,6 +69,7 @@ export function CvBuilder({
       };
       setSaved((items) => [next, ...items]);
       setCurrent(next);
+      setWriting(false);
       toast.success("Document drafted");
     } catch {
       toast.error("Could not draft the document");
@@ -78,8 +80,19 @@ export function CvBuilder({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <section className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
-        <h2 className="text-lg font-semibold text-stone-950">New draft</h2>
+      <section className={writing ? "rounded-xl bg-white p-5 ring-1 ring-stone-200" : "hidden rounded-xl bg-white p-5 ring-1 ring-stone-200 lg:block"}>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold text-stone-950">New draft</h2>
+          {current ? (
+            <button
+              type="button"
+              onClick={() => setWriting(false)}
+              className="text-sm font-medium text-[#0F5132] lg:hidden"
+            >
+              Back to the draft
+            </button>
+          ) : null}
+        </div>
         {unlocked ? (
           <form onSubmit={onSubmit} className="mt-4 grid gap-4">
             <fieldset className="grid gap-2">
@@ -142,7 +155,16 @@ export function CvBuilder({
         )}
       </section>
 
-      <section className="grid gap-4">
+      <section className={writing ? "hidden gap-4 lg:grid" : "grid gap-4"}>
+        {current ? (
+          <button
+            type="button"
+            onClick={() => setWriting(true)}
+            className="inline-flex h-11 items-center justify-center rounded-lg bg-[#0F5132] px-4 text-sm font-medium text-white hover:bg-[#0c4128] lg:hidden"
+          >
+            Edit what I wrote
+          </button>
+        ) : null}
         {current ? (
           <article className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
             <h2 className="text-lg font-semibold text-stone-950">{current.title}</h2>

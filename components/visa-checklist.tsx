@@ -46,6 +46,24 @@ export function VisaChecklist({ steps }: { steps: VisaStep[] }) {
       <p className="text-sm text-stone-700">
         {done} of {items.length} steps done
       </p>
+      {items.find((step) => !step.completed) ? (
+        <button
+          type="button"
+          onClick={() => {
+            const next = items.find((step) => !step.completed);
+            if (next) toggle(next);
+          }}
+          className="mt-4 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl bg-[#0F5132] px-4 py-3 text-left text-white"
+        >
+          <span>
+            <span className="block text-xs font-medium text-emerald-100">Next step</span>
+            <span className="mt-1 block text-sm font-medium">{items.find((step) => !step.completed)?.title}</span>
+          </span>
+          <span className="text-sm font-medium">Mark done</span>
+        </button>
+      ) : (
+        <p className="mt-4 text-sm font-medium text-[#0F5132]">Every step is marked done.</p>
+      )}
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-stone-200" aria-hidden="true">
         <div
           className="h-full rounded-full bg-[#059669]"
@@ -62,10 +80,10 @@ export function VisaChecklist({ steps }: { steps: VisaStep[] }) {
               <ul className="mt-3 grid gap-2">
                 {group.map((step) => (
                   <li key={step.id}>
-                    <label className="flex items-start gap-3 rounded-xl bg-white px-4 py-3 ring-1 ring-stone-200">
+                    <label className="flex min-h-11 items-start gap-3 rounded-xl bg-white px-4 py-3 ring-1 ring-stone-200">
                       <input
                         type="checkbox"
-                        className="mt-1 size-4 accent-[#0F5132]"
+                        className="mt-0.5 size-5 accent-[#0F5132]"
                         checked={step.completed}
                         disabled={pendingId === step.id}
                         onChange={() => toggle(step)}

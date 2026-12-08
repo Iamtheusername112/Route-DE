@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { scenarioCategoryLabel, scenarioCategoryLabels } from "@/lib/labels";
+import { formatPlanPrice, paidPlan } from "@/lib/plans";
 
 export type StudioScenario = {
   id: number;
@@ -68,20 +69,93 @@ function ScenarioButton({
   );
 }
 
+function UpgradeNote({ title, body }: { title: string; body: string }) {
+  const pro = paidPlan("pro_monthly");
+  return (
+    <div className="mt-6 rounded-lg bg-emerald-50 px-4 py-4">
+      <p className="text-sm font-medium text-stone-950">{title}</p>
+      <p className="mt-1 text-sm leading-relaxed text-stone-800">{body}</p>
+      <Link
+        href="/billing#plan-pro_monthly"
+        className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#0F5132] px-4 text-center text-sm font-medium text-white hover:bg-[#0c4128] sm:w-auto"
+      >
+        Continue with Pro · {formatPlanPrice(pro, "NGN")} or {formatPlanPrice(pro, "EUR")}
+      </Link>
+    </div>
+  );
+}
+
+function ReviewPanel({ result }: { result: GradeResponse }) {
+  return (
+    <div className="grid gap-4">
+      <h3 className="text-lg font-semibold text-stone-950">Review</h3>
+      <dl className="grid grid-cols-3 gap-3">
+        <div className="rounded-lg bg-stone-50 p-3">
+          <dt className="text-xs font-medium text-stone-600">Overall</dt>
+          <dd className="text-2xl font-semibold text-[#0F5132]">{result.overallScore}</dd>
+        </div>
+        <div className="rounded-lg bg-stone-50 p-3">
+          <dt className="text-xs font-medium text-stone-600">Grammar</dt>
+          <dd className="text-2xl font-semibold text-stone-950">{result.grammarScore}</dd>
+        </div>
+        <div className="rounded-lg bg-stone-50 p-3">
+          <dt className="text-xs font-medium text-stone-600">Clinical</dt>
+          <dd className="text-2xl font-semibold text-stone-950">{result.clinicalScore}</dd>
+        </div>
+      </dl>
+      <p className="text-sm leading-relaxed text-stone-800">{result.encouragement}</p>
+      {result.corrections.length > 0 ? (
+        <ul className="grid gap-3">
+          {result.corrections.map((item) => (
+            <li key={`${item.original}-${item.corrected}`} className="rounded-lg bg-stone-50 p-3 text-sm">
+              <p className="text-stone-500 line-through">{item.original}</p>
+              <p className="mt-1 font-medium text-stone-950">{item.corrected}</p>
+              <p className="mt-1 text-stone-700">{item.reasonEn}</p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div>
+        <h4 className="text-sm font-semibold text-stone-950">Model answer</h4>
+        <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-stone-800">{result.modelAnswerDe}</p>
+      </div>
+    </div>
+  );
+}
+
 const fieldClass =
   "min-h-40 w-full rounded-lg border border-input bg-white px-3 py-2 text-base text-stone-950 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm";
 
-export function ExamStudio({ scenarios }: { scenarios: StudioScenario[] }) {
+export function ExamStudio({
+  scenarios,
+  initialId,
+  reviews,
+}: {
+  scenarios: StudioScenario[];
+  initialId?: number;
+  reviews: { used: number; limit: number; active: boolean };
+}) {
   const [filter, setFilter] = useState<string>("all");
   const visible = useMemo(
     () => (filter === "all" ? scenarios : scenarios.filter((scenario) => scenario.category === filter)),
     [filter, scenarios],
   );
-  const [selectedId, setSelectedId] = useState<number>(scenarios.find((item) => !item.locked)?.id ?? scenarios[0]?.id ?? 0);
+  const [selectedId, setSelectedId] = useState<number>(
+    scenarios.some((item) => item.id === initialId)
+      ? (initialId as number)
+      : (scenarios.find((item) => !item.locked)?.id ?? scenarios[0]?.id ?? 0),
+  );
   const selected = scenarios.find((scenario) => scenario.id === selectedId) ?? visible[0] ?? null;
   const [answer, setAnswer] = useState("");
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<GradeResponse | null>(null);
+  const reviewRef = useRef<HTMLDivElement>(null);
+  const outOfReviews = !reviews.active && reviews.used >= reviews.limit;
+
+  useEffect(() => {
+    if (!result) return;
+    reviewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [result]);
 
   function choose(id: number) {
     setSelectedId(id);
@@ -178,6 +252,11 @@ export function ExamStudio({ scenarios }: { scenarios: StudioScenario[] }) {
       </div>
 
       <section className="min-w-0 rounded-xl bg-white p-5 ring-1 ring-stone-200">
+        {result ? (
+          <div ref={reviewRef} className="mb-6 scroll-mt-20 border-b border-stone-200 pb-6">
+            <ReviewPanel result={result} />
+          </div>
+        ) : null}
         <p className="text-sm font-medium text-[#0F5132]">
           {selected.level} · {scenarioCategoryLabel(selected.category)}
         </p>
@@ -190,17 +269,15 @@ export function ExamStudio({ scenarios }: { scenarios: StudioScenario[] }) {
         </details>
 
         {selected.locked ? (
-          <div className="mt-6 rounded-lg bg-emerald-50 px-4 py-4">
-            <p className="text-sm leading-relaxed text-stone-800">
-              This scenario is part of the full studio. Free accounts can practice the preview drills.
-            </p>
-            <Link
-              href="/billing"
-              className="mt-3 inline-flex h-11 items-center rounded-lg bg-[#0F5132] px-4 text-sm font-medium text-white hover:bg-[#0c4128]"
-            >
-              Go to billing
-            </Link>
-          </div>
+          <UpgradeNote
+            title="This case is in the full studio"
+            body="Free accounts can practice the preview drills."
+          />
+        ) : outOfReviews ? (
+          <UpgradeNote
+            title={`${reviews.used} of ${reviews.limit} reviews used`}
+            body="Pro includes 250 reviews every 30 days, plus the CV builder."
+          />
         ) : (
           <form onSubmit={onSubmit} className="mt-6 grid gap-3">
             <label htmlFor="submittedDe" className="text-sm font-medium text-stone-800">
@@ -215,47 +292,13 @@ export function ExamStudio({ scenarios }: { scenarios: StudioScenario[] }) {
               className={fieldClass}
               placeholder="Schreiben Sie Ihre Antwort auf Deutsch."
             />
-            <Button type="submit" className="h-11 w-full sm:w-auto" disabled={pending}>
-              {pending ? "Reviewing…" : "Review my German"}
-            </Button>
+            <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-5 border-t border-stone-200 bg-white px-5 py-3 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0">
+              <Button type="submit" className="h-11 w-full md:w-auto" disabled={pending}>
+                {pending ? "Reviewing…" : "Review my German"}
+              </Button>
+            </div>
           </form>
         )}
-
-        {result ? (
-          <div className="mt-6 grid gap-4 border-t border-stone-200 pt-6">
-            <h3 className="text-lg font-semibold text-stone-950">Review</h3>
-            <dl className="grid grid-cols-3 gap-3">
-              <div className="rounded-lg bg-stone-50 p-3">
-                <dt className="text-xs font-medium text-stone-600">Overall</dt>
-                <dd className="text-2xl font-semibold text-[#0F5132]">{result.overallScore}</dd>
-              </div>
-              <div className="rounded-lg bg-stone-50 p-3">
-                <dt className="text-xs font-medium text-stone-600">Grammar</dt>
-                <dd className="text-2xl font-semibold text-stone-950">{result.grammarScore}</dd>
-              </div>
-              <div className="rounded-lg bg-stone-50 p-3">
-                <dt className="text-xs font-medium text-stone-600">Clinical</dt>
-                <dd className="text-2xl font-semibold text-stone-950">{result.clinicalScore}</dd>
-              </div>
-            </dl>
-            <p className="text-sm leading-relaxed text-stone-800">{result.encouragement}</p>
-            {result.corrections.length > 0 ? (
-              <ul className="grid gap-3">
-                {result.corrections.map((item) => (
-                  <li key={`${item.original}-${item.corrected}`} className="rounded-lg bg-stone-50 p-3 text-sm">
-                    <p className="text-stone-500 line-through">{item.original}</p>
-                    <p className="mt-1 font-medium text-stone-950">{item.corrected}</p>
-                    <p className="mt-1 text-stone-700">{item.reasonEn}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <div>
-              <h4 className="text-sm font-semibold text-stone-950">Model answer</h4>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-stone-800">{result.modelAnswerDe}</p>
-            </div>
-          </div>
-        ) : null}
       </section>
     </div>
   );

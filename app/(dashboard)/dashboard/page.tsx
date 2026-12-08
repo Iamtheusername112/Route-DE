@@ -23,6 +23,7 @@ export default async function DashboardPage() {
     .select({
       overallScore: exerciseSubmissions.overallScore,
       title: fallbeispieleScenarios.title,
+      scenarioId: exerciseSubmissions.scenarioId,
     })
     .from(exerciseSubmissions)
     .innerJoin(fallbeispieleScenarios, eq(exerciseSubmissions.scenarioId, fallbeispieleScenarios.id))
@@ -40,13 +41,31 @@ export default async function DashboardPage() {
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <p className="text-sm font-medium text-[#059669]">Your pathway</p>
-      <h1 className="mt-1 text-3xl font-semibold text-stone-950">Hello, {user.fullName}</h1>
+      <p className="text-sm font-medium text-[#0F5132]">Your pathway</p>
+      <h1 className="mt-1 text-2xl font-semibold text-stone-950 sm:text-3xl">Hello, {user.fullName}</h1>
       <p className="mt-2 max-w-2xl text-base text-stone-700">
-        {pathway} · German {user.germanLevel}. Practice a Fallbeispiel, draft a German CV, or tick off the visa steps.
+        {pathway} · German {user.germanLevel}.
       </p>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
+      <article className="mt-6 rounded-xl bg-[#0F5132] p-5 text-white">
+        <p className="text-sm font-medium text-emerald-100">Next step</p>
+        <h2 className="mt-1 text-2xl font-semibold">
+          {latest ? latest.title : "Write your first Fallbeispiel"}
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-emerald-50">
+          {latest
+            ? `Last score ${latest.overallScore}. Open the case and write the next answer.`
+            : "Read a short case and write the handover in German."}
+        </p>
+        <Link
+          href={latest ? `/exam-studio?drill=${latest.scenarioId}` : "/exam-studio"}
+          className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-lg bg-white px-4 text-sm font-medium text-[#0F5132] hover:bg-emerald-50 sm:w-auto"
+        >
+          {latest ? "Continue this drill" : "Start a drill"}
+        </Link>
+      </article>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-3">
         <article className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
           <h2 className="text-sm font-medium text-stone-700">Plan</h2>
           <p className="mt-2 text-2xl font-semibold text-[#0F5132]">{plan?.name ?? "Free"}</p>
@@ -91,38 +110,18 @@ export default async function DashboardPage() {
         </article>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <article className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
-          <h2 className="text-lg font-semibold text-stone-950">Latest drill</h2>
-          {latest ? (
-            <p className="mt-2 text-sm leading-relaxed text-stone-700">
-              {latest.title}: overall score {latest.overallScore}.
-            </p>
-          ) : (
-            <p className="mt-2 text-sm leading-relaxed text-stone-700">
-              You have not submitted a Fallbeispiel yet.
-            </p>
-          )}
-          <Link
-            href="/exam-studio"
-            className="mt-4 inline-flex h-11 items-center rounded-lg bg-[#0F5132] px-4 text-sm font-medium text-white hover:bg-[#0c4128]"
-          >
-            Open exam studio
-          </Link>
-        </article>
-        <article className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
-          <h2 className="text-lg font-semibold text-stone-950">German documents</h2>
-          <p className="mt-2 text-sm leading-relaxed text-stone-700">
-            Draft a Lebenslauf or Anschreiben for the role you are applying to.
-          </p>
-          <Link
-            href="/cv-builder"
-            className="mt-4 inline-flex h-11 items-center rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 hover:bg-stone-50"
-          >
-            Open CV builder
-          </Link>
-        </article>
-      </div>
+      <article className="mt-4 rounded-xl bg-white p-5 ring-1 ring-stone-200">
+        <h2 className="text-lg font-semibold text-stone-950">German documents</h2>
+        <p className="mt-2 text-sm leading-relaxed text-stone-700">
+          Draft a Lebenslauf or Anschreiben for the role you are applying to.
+        </p>
+        <Link
+          href="/cv-builder"
+          className="mt-4 inline-flex h-11 items-center rounded-lg border border-stone-300 bg-white px-4 text-sm font-medium text-stone-900 hover:bg-stone-50"
+        >
+          Open CV builder
+        </Link>
+      </article>
     </main>
   );
 }

@@ -9,14 +9,6 @@ import { LogoutButton } from "@/components/logout-button";
 
 const CLOSE_MS = 300;
 
-const workspaceLinks = [
-  { href: "/dashboard", label: "Overview" },
-  { href: "/exam-studio", label: "Exam studio" },
-  { href: "/cv-builder", label: "CV builder" },
-  { href: "/visa-tracker", label: "Visa tracker" },
-  { href: "/billing", label: "Billing" },
-];
-
 const siteLinks = [
   { href: "/#diagnostic", label: "Diagnostic" },
   { href: "/pricing", label: "Pricing" },
@@ -208,37 +200,13 @@ export function SiteNav({ fullName }: { fullName: string | null }) {
                   </ul>
 
                   {fullName ? (
-                    <>
-                      <p
-                        className={cn(
-                          "mt-4 px-3 text-xs font-semibold tracking-wide text-stone-600 uppercase",
-                          shown && "routede-menu-item",
-                        )}
-                        style={shown ? { animationDelay: "80ms" } : undefined}
-                      >
-                        Workspace
-                      </p>
-                      <ul className="mt-1 flex flex-col gap-1">
-                        {workspaceLinks.map((link, index) => (
-                          <li
-                            key={link.href}
-                            className={shown ? "routede-menu-item" : undefined}
-                            style={shown ? { animationDelay: `${120 + index * 40}ms` } : undefined}
-                          >
-                            <MenuLink href={link.href} active={pathname === link.href} onNavigate={closeMenu}>
-                              {link.label}
-                            </MenuLink>
-                          </li>
-                        ))}
-                      </ul>
-                      <div
-                        className={cn("mt-4 border-t border-border pt-4", shown && "routede-menu-item")}
-                        style={shown ? { animationDelay: "320ms" } : undefined}
-                      >
-                        <p className="px-3 text-sm text-stone-700">{fullName}</p>
-                        <LogoutButton className="mt-3 w-full" />
-                      </div>
-                    </>
+                    <div className={cn("mt-3 border-t border-border pt-3", shown && "routede-menu-item")} style={shown ? { animationDelay: "80ms" } : undefined}>
+                      <MenuLink href="/billing" active={pathname === "/billing"} onNavigate={closeMenu}>
+                        Billing
+                      </MenuLink>
+                      <p className="mt-4 px-3 text-sm text-stone-700">{fullName}</p>
+                      <LogoutButton className="mt-3 w-full" />
+                    </div>
                   ) : (
                     <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3">
                       <div className={shown ? "routede-menu-item" : undefined} style={shown ? { animationDelay: "80ms" } : undefined}>

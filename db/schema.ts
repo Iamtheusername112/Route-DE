@@ -86,3 +86,14 @@ export const paymentTransactions = pgTable("payment_transactions", {
   planCode: text("plan_code").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
+
+export const passwordResets = pgTable("password_resets", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  usedAt: timestamp("used_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

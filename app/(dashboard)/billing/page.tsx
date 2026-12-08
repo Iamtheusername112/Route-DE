@@ -2,7 +2,7 @@ import { BillingPanel } from "@/components/billing-panel";
 import { getSessionUser } from "@/lib/auth";
 import { confirmFlutterwaveCharge, confirmStripeCheckout, type PaymentNotice } from "@/lib/billing";
 import { subscriptionIsActive } from "@/lib/credits";
-import { plans } from "@/lib/plans";
+import { isPaidPlanCode, plans } from "@/lib/plans";
 
 export const metadata = { title: "Billing" };
 
@@ -63,6 +63,15 @@ export default async function BillingPage({
   const current = fresh ?? user;
   const plan = plans.find((item) => item.code === current.subscriptionTier);
   const active = subscriptionIsActive(current);
+  const activePlanCode = active && isPaidPlanCode(current.subscriptionTier) ? current.subscriptionTier : null;
+  const activeUntilLabel = current.currentPeriodEnd
+    ? current.currentPeriodEnd.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : null;
   const providerLabel =
     current.paymentProvider === "flutterwave" ? "Flutterwave" : current.paymentProvider === "stripe" ? "Stripe" : "";
   const statusLabel = active && current.currentPeriodEnd
@@ -85,6 +94,8 @@ export default async function BillingPage({
           noticeKey={params.tx_ref || params.transaction_id || params.session_id || params.status || params.checkout || ""}
           planName={plan?.name ?? "Free"}
           statusLabel={statusLabel}
+          activePlanCode={activePlanCode}
+          activeUntilLabel={activePlanCode ? activeUntilLabel : null}
         />
       </div>
     </main>

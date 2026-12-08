@@ -12,11 +12,15 @@ export function BillingPanel({
   noticeKey,
   planName,
   statusLabel,
+  activePlanCode,
+  activeUntilLabel,
 }: {
   notice: PaymentNotice | null;
   noticeKey: string;
   planName: string;
   statusLabel: string;
+  activePlanCode: PaidPlanCode | null;
+  activeUntilLabel: string | null;
 }) {
   const router = useRouter();
   const dismissed = useRef(false);
@@ -108,8 +112,9 @@ export function BillingPanel({
       <div className="grid gap-4 md:grid-cols-2">
         {paidPlans.map((plan) => {
           const code = plan.code as PaidPlanCode;
+          const current = activePlanCode === code;
           return (
-            <article key={plan.code} className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
+            <article id={`plan-${code}`} key={plan.code} className="rounded-xl bg-white p-5 ring-1 ring-stone-200">
               <h2 className="text-lg font-semibold text-stone-950">{plan.name}</h2>
               <p className="mt-1 text-sm text-stone-700">{plan.summary}</p>
               <p className="mt-3 text-sm text-stone-800">
@@ -118,11 +123,16 @@ export function BillingPanel({
               <p className="text-sm text-stone-800">
                 {formatPlanPrice(plan, "NGN")} {plan.cadence}
               </p>
+              {current ? (
+                <p className="mt-4 text-sm leading-relaxed text-stone-700">
+                  This plan is active{activeUntilLabel ? ` until ${activeUntilLabel}` : ""}. You can pay for it again after that date.
+                </p>
+              ) : null}
               <div className="mt-4 grid gap-2">
                 <Button
                   type="button"
                   className="h-11"
-                  disabled={pending !== null}
+                  disabled={pending !== null || current}
                   onClick={() => startCheckout(code, "stripe")}
                 >
                   {pending === `stripe:${code}` ? "Opening Stripe…" : `Pay ${formatPlanPrice(plan, "EUR")} with Stripe`}
@@ -131,7 +141,7 @@ export function BillingPanel({
                   type="button"
                   variant="outline"
                   className="h-11"
-                  disabled={pending !== null}
+                  disabled={pending !== null || current}
                   onClick={() => startCheckout(code, "flutterwave")}
                 >
                   {pending === `flutterwave:${code}`

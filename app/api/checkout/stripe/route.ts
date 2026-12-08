@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth";
 import { requestOrigin } from "@/lib/billing";
+import { planStillActive } from "@/lib/credits";
 import { euroMinor, isPaidPlanCode, paidPlan } from "@/lib/plans";
 
 const requestSchema = z.object({
@@ -34,6 +35,15 @@ export async function POST(req: Request) {
     }
 
     const planCode = parsed.data.planCode;
+    if (planStillActive(user, planCode)) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "This plan is already active. You can subscribe to it again after the current period ends.",
+        },
+        { status: 409 },
+      );
+    }
     const plan = paidPlan(planCode);
     const origin = requestOrigin(req);
     const stripe = new Stripe(secret);

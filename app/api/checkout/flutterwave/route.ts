@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionUser } from "@/lib/auth";
 import { markPaymentFailed, recordPendingFlutterwave, requestOrigin } from "@/lib/billing";
+import { planStillActive } from "@/lib/credits";
 import { isPaidPlanCode, nairaAmount, paidPlan } from "@/lib/plans";
 
 const requestSchema = z.object({
@@ -33,6 +34,15 @@ export async function POST(req: Request) {
     }
 
     const planCode = parsed.data.planCode;
+    if (planStillActive(user, planCode)) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "This plan is already active. You can subscribe to it again after the current period ends.",
+        },
+        { status: 409 },
+      );
+    }
     const plan = paidPlan(planCode);
     const txRef = `routede_${crypto.randomUUID()}`;
     const origin = requestOrigin(req);

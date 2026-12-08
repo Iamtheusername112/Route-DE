@@ -9,8 +9,11 @@ export function SiteFooter() {
           <Link href="/pricing" className="hover:text-[#0F5132]">
             Pricing
           </Link>
-          <Link href="/register" className="hover:text-[#0F5132]">
-            Create account
+          <Link href="/terms" className="hover:text-[#0F5132]">
+            Terms
+          </Link>
+          <Link href="/privacy" className="hover:text-[#0F5132]">
+            Privacy
           </Link>
         </div>
       </div>

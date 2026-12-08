@@ -61,6 +61,11 @@ export function LoginForm() {
         {pending ? "Logging in…" : "Log in"}
       </Button>
       <p className="text-sm text-stone-700">
+        <Link href="/forgot-password" className="font-medium text-[#0F5132] underline-offset-4 hover:underline">
+          Forgot your password?
+        </Link>
+      </p>
+      <p className="text-sm text-stone-700">
         New to RouteDE?{" "}
         <Link href="/register" className="font-medium text-[#0F5132] underline-offset-4 hover:underline">
           Create an account

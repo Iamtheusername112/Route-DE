@@ -130,6 +130,17 @@ export function RegisterForm({
           ))}
         </select>
       </div>
+      <p className="text-sm text-stone-700">
+        Creating an account means you agree to the{" "}
+        <Link href="/terms" className="font-medium text-[#0F5132] underline-offset-4 hover:underline">
+          terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="font-medium text-[#0F5132] underline-offset-4 hover:underline">
+          privacy page
+        </Link>
+        .
+      </p>
       <Button type="submit" className="h-11" disabled={pending}>
         {pending ? "Creating account…" : "Create account"}
       </Button>

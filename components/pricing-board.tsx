@@ -7,7 +7,7 @@ import { formatPlanPrice, plans } from "@/lib/plans";
 
 type Currency = "EUR" | "NGN";
 
-export function PricingBoard() {
+export function PricingBoard({ signedIn }: { signedIn: boolean }) {
   const [currency, setCurrency] = useState<Currency>("EUR");
 
   return (
@@ -40,10 +40,10 @@ export function PricingBoard() {
             </CardContent>
             <CardFooter>
               <Link
-                href="/register"
+                href={planHref(plan.code, signedIn)}
                 className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#0F5132] px-4 text-sm font-medium text-white hover:bg-[#0c4128]"
               >
-                {plan.code === "free" ? "Create a free account" : `Continue with ${plan.name}`}
+                {planLabel(plan.code, plan.name, signedIn)}
               </Link>
             </CardFooter>
           </Card>
@@ -51,6 +51,18 @@ export function PricingBoard() {
       </div>
     </div>
   );
+}
+
+function planHref(code: string, signedIn: boolean): string {
+  if (!signedIn) return "/register";
+  if (code === "free") return "/dashboard";
+  return `/billing#plan-${code}`;
+}
+
+function planLabel(code: string, name: string, signedIn: boolean): string {
+  if (!signedIn) return code === "free" ? "Create a free account" : `Continue with ${name}`;
+  if (code === "free") return "Go to your dashboard";
+  return `Continue with ${name}`;
 }
 
 function CurrencyButton({

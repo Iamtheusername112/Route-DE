@@ -16,6 +16,14 @@ export type CreditSnapshot = {
   creditsResetAt: Date;
 };
 
+export function planStillActive(
+  user: { subscriptionStatus: string; currentPeriodEnd: Date | null; subscriptionTier: string },
+  planCode: string,
+  now = new Date(),
+): boolean {
+  return subscriptionIsActive(user, now) && user.subscriptionTier === planCode;
+}
+
 export function subscriptionIsActive(
   user: { subscriptionStatus: string; currentPeriodEnd: Date | null },
   now = new Date(),

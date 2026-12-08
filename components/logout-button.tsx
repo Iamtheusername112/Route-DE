@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 
-export function LogoutButton() {
+export function LogoutButton({ className }: { className?: string }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
 
@@ -29,7 +30,14 @@ export function LogoutButton() {
   }
 
   return (
-    <Button type="button" variant="outline" size="lg" className="h-11" disabled={pending} onClick={onLogout}>
+    <Button
+      type="button"
+      variant="outline"
+      size="lg"
+      className={cn("h-11", className)}
+      disabled={pending}
+      onClick={onLogout}
+    >
       {pending ? "Logging out…" : "Log out"}
     </Button>
   );

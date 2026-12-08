@@ -29,7 +29,7 @@ export default async function DashboardLayout({
       <SiteHeader />
       <div id="content" className="flex-1">
         {user ? (
-          <div className="border-b border-border bg-[#FAFAF9]">
+          <div className="hidden border-b border-border bg-[#FAFAF9] md:block">
             <div className="mx-auto w-full max-w-6xl px-4 py-3 sm:px-6">
               <DashboardNav />
             </div>

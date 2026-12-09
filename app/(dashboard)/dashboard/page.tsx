@@ -46,6 +46,12 @@ export default async function DashboardPage() {
       <p className="mt-2 max-w-2xl text-base text-stone-700">
         {pathway} · German {user.germanLevel}.
       </p>
+      <Link
+        href="/account"
+        className="mt-3 inline-flex text-sm font-medium text-[#0F5132] underline-offset-4 hover:underline"
+      >
+        Update pathway, level, or password
+      </Link>
 
       <article className="mt-6 rounded-xl bg-[#0F5132] p-5 text-white">
         <p className="text-sm font-medium text-emerald-100">Next step</p>

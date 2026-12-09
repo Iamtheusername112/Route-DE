@@ -108,9 +108,13 @@ export function SiteNav({ fullName }: { fullName: string | null }) {
             >
               Dashboard
             </Link>
-            <span className="max-w-40 truncate px-2 text-sm text-stone-700" title={fullName}>
+            <Link
+              href="/account"
+              className="max-w-40 truncate rounded-lg px-2 py-2 text-sm text-stone-700 hover:text-[#0F5132]"
+              title="Account"
+            >
               {fullName}
-            </span>
+            </Link>
             <LogoutButton />
           </>
         ) : (
@@ -201,6 +205,9 @@ export function SiteNav({ fullName }: { fullName: string | null }) {
 
                   {fullName ? (
                     <div className={cn("mt-3 border-t border-border pt-3", shown && "routede-menu-item")} style={shown ? { animationDelay: "80ms" } : undefined}>
+                      <MenuLink href="/account" active={pathname === "/account"} onNavigate={closeMenu}>
+                        Account
+                      </MenuLink>
                       <MenuLink href="/billing" active={pathname === "/billing"} onNavigate={closeMenu}>
                         Billing
                       </MenuLink>

@@ -9,6 +9,7 @@ const links = [
   { href: "/cv-builder", label: "CV builder" },
   { href: "/visa-tracker", label: "Visa tracker" },
   { href: "/billing", label: "Billing" },
+  { href: "/account", label: "Account" },
 ];
 
 export function DashboardNav() {

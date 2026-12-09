@@ -128,34 +128,36 @@ export function BillingPanel({
                   This plan is active{activeUntilLabel ? ` until ${activeUntilLabel}` : ""}. You can pay for it again after that date.
                 </p>
               ) : null}
-              <div className="mt-4 grid gap-2">
-                <Button
-                  type="button"
-                  className="h-11"
-                  disabled={pending !== null || current}
-                  onClick={() => startCheckout(code, "stripe")}
-                >
-                  {pending === `stripe:${code}` ? "Opening Stripe…" : `Pay ${formatPlanPrice(plan, "EUR")} with Stripe`}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-11"
-                  disabled={pending !== null || current}
-                  onClick={() => startCheckout(code, "flutterwave")}
-                >
-                  {pending === `flutterwave:${code}`
-                    ? "Opening Flutterwave…"
-                    : `Pay ${formatPlanPrice(plan, "NGN")} with Flutterwave`}
-                </Button>
+              <div className="mt-4 grid gap-3">
+                <div>
+                  <Button
+                    type="button"
+                    className="h-11 w-full"
+                    disabled={pending !== null || current}
+                    onClick={() => startCheckout(code, "stripe")}
+                  >
+                    {pending === `stripe:${code}` ? "Opening checkout…" : `Pay ${formatPlanPrice(plan, "EUR")}`}
+                  </Button>
+                  <p className="mt-1 text-center text-xs text-stone-600">Charged in euros through Stripe.</p>
+                </div>
+                <div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11 w-full"
+                    disabled={pending !== null || current}
+                    onClick={() => startCheckout(code, "flutterwave")}
+                  >
+                    {pending === `flutterwave:${code}` ? "Opening checkout…" : `Pay ${formatPlanPrice(plan, "NGN")}`}
+                  </Button>
+                  <p className="mt-1 text-center text-xs text-stone-600">Charged in naira through Flutterwave.</p>
+                </div>
               </div>
             </article>
           );
         })}
       </div>
-      <p className="text-sm text-stone-600">
-        Euro and naira prices are listed amounts. Stripe checks out in EUR. Flutterwave checks out in NGN.
-      </p>
+      <p className="text-sm text-stone-600">The amounts above are the listed prices for each plan.</p>
     </div>
   );
 }

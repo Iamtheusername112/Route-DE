@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { BrandLoader, holdBrandLoader } from "@/components/brand-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,6 +39,8 @@ export function RegisterForm({
       return;
     }
 
+    const started = Date.now();
+    let leave = false;
     setPending(true);
     try {
       const response = await fetch("/api/auth/register", {
@@ -56,18 +59,24 @@ export function RegisterForm({
         toast.error(body.error ?? "Could not create the account");
         return;
       }
+      leave = true;
       toast.success("Account created");
+      await holdBrandLoader(started);
       router.push("/dashboard");
       router.refresh();
     } catch {
       toast.error("Could not create the account");
     } finally {
-      setPending(false);
+      if (!leave) {
+        await holdBrandLoader(started);
+        setPending(false);
+      }
     }
   }
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
+      {pending ? <BrandLoader label="Creating your account" /> : null}
       <div className="grid gap-2">
         <Label htmlFor="fullName">Full name</Label>
         <Input id="fullName" name="fullName" autoComplete="name" required maxLength={120} className="h-11" />

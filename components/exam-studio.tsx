@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { BrandLoader, holdBrandLoader } from "@/components/brand-loader";
 import { Button } from "@/components/ui/button";
 import { scenarioCategoryLabel, scenarioCategoryLabels } from "@/lib/labels";
 import { formatPlanPrice, paidPlan } from "@/lib/plans";
@@ -179,6 +180,7 @@ export function ExamStudio({
       toast.error("Write your answer in German first");
       return;
     }
+    const started = Date.now();
     setPending(true);
     try {
       const response = await fetch("/api/ai/grade-exercise", {
@@ -196,6 +198,7 @@ export function ExamStudio({
     } catch {
       toast.error("Could not review this answer");
     } finally {
+      await holdBrandLoader(started);
       setPending(false);
     }
   }
@@ -229,6 +232,7 @@ export function ExamStudio({
 
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      {pending ? <BrandLoader label="Reviewing your German" /> : null}
       <div className="min-w-0 lg:hidden">
         {categoryField("category-mobile")}
         <ul aria-label="Drills" className="mt-3 flex w-full min-w-0 gap-2 overflow-x-auto pb-1">

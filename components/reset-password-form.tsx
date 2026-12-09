@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { BrandLoader, holdBrandLoader } from "@/components/brand-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,6 +41,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
       return;
     }
 
+    const started = Date.now();
+    let leave = false;
     setPending(true);
     try {
       const response = await fetch("/api/auth/reset-password", {
@@ -52,18 +55,24 @@ export function ResetPasswordForm({ token }: { token: string }) {
         toast.error(body.error ?? "Could not reset the password");
         return;
       }
+      leave = true;
       toast.success("Password updated");
+      await holdBrandLoader(started);
       router.push("/dashboard");
       router.refresh();
     } catch {
       toast.error("Could not reset the password");
     } finally {
-      setPending(false);
+      if (!leave) {
+        await holdBrandLoader(started);
+        setPending(false);
+      }
     }
   }
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4" noValidate>
+      {pending ? <BrandLoader label="Saving your password" /> : null}
       <div className="grid gap-2">
         <Label htmlFor="password">New password</Label>
         <Input

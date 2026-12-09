@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { BrandLoader, holdBrandLoader } from "@/components/brand-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,6 +49,7 @@ function ProfileForm({
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const started = Date.now();
     setPending(true);
     try {
       const response = await fetch("/api/account/profile", {
@@ -70,12 +72,14 @@ function ProfileForm({
     } catch {
       toast.error("Could not save your account");
     } finally {
+      await holdBrandLoader(started);
       setPending(false);
     }
   }
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4 rounded-xl bg-white p-5 ring-1 ring-stone-200">
+      {pending ? <BrandLoader label="Saving your account" /> : null}
       <div>
         <h2 className="text-lg font-semibold text-stone-950">Pathway and German level</h2>
         <p className="mt-1 text-sm leading-relaxed text-stone-700">
@@ -150,6 +154,7 @@ function PasswordForm() {
       return;
     }
 
+    const started = Date.now();
     setPending(true);
     try {
       const response = await fetch("/api/account/password", {
@@ -167,12 +172,14 @@ function PasswordForm() {
     } catch {
       toast.error("Could not update the password");
     } finally {
+      await holdBrandLoader(started);
       setPending(false);
     }
   }
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4 rounded-xl bg-white p-5 ring-1 ring-stone-200">
+      {pending ? <BrandLoader label="Updating your password" /> : null}
       <div>
         <h2 className="text-lg font-semibold text-stone-950">Password</h2>
         <p className="mt-1 text-sm leading-relaxed text-stone-700">

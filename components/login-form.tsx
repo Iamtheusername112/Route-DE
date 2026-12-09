@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { BrandLoader, holdBrandLoader } from "@/components/brand-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,6 +16,8 @@ export function LoginForm() {
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const started = Date.now();
+    let leave = false;
     setPending(true);
     try {
       const response = await fetch("/api/auth/login", {
@@ -30,18 +33,24 @@ export function LoginForm() {
         toast.error(body.error ?? "Could not log in");
         return;
       }
+      leave = true;
       toast.success("Logged in");
+      await holdBrandLoader(started);
       router.push("/dashboard");
       router.refresh();
     } catch {
       toast.error("Could not log in");
     } finally {
-      setPending(false);
+      if (!leave) {
+        await holdBrandLoader(started);
+        setPending(false);
+      }
     }
   }
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4" noValidate>
+      {pending ? <BrandLoader label="Signing in" /> : null}
       <div className="grid gap-2">
         <Label htmlFor="email">Email</Label>
         <Input id="email" name="email" type="email" autoComplete="email" required className="h-11" />

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { BrandLoader, holdBrandLoader } from "@/components/brand-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,6 +39,7 @@ export function CvBuilder({
     event.preventDefault();
     if (!unlocked) return;
     const form = new FormData(event.currentTarget);
+    const started = Date.now();
     setPending(true);
     try {
       const response = await fetch("/api/ai/generate-cv", {
@@ -74,12 +76,14 @@ export function CvBuilder({
     } catch {
       toast.error("Could not draft the document");
     } finally {
+      await holdBrandLoader(started);
       setPending(false);
     }
   }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      {pending ? <BrandLoader label="Drafting your document" /> : null}
       <section className={writing ? "rounded-xl bg-white p-5 ring-1 ring-stone-200" : "hidden rounded-xl bg-white p-5 ring-1 ring-stone-200 lg:block"}>
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-stone-950">New draft</h2>

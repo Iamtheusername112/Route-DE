@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { BrandLoader, holdBrandLoader } from "@/components/brand-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +15,8 @@ export function ForgotPasswordForm() {
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const started = Date.now();
+    let delivered = false;
     setPending(true);
     try {
       const response = await fetch("/api/auth/forgot-password", {
@@ -26,11 +29,13 @@ export function ForgotPasswordForm() {
         toast.error(body.error ?? "Could not send the reset email");
         return;
       }
-      setSent(true);
+      delivered = true;
     } catch {
       toast.error("Could not send the reset email");
     } finally {
+      await holdBrandLoader(started);
       setPending(false);
+      if (delivered) setSent(true);
     }
   }
 
@@ -49,6 +54,7 @@ export function ForgotPasswordForm() {
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4" noValidate>
+      {pending ? <BrandLoader label="Sending the reset link" /> : null}
       <div className="grid gap-2">
         <Label htmlFor="email">Email</Label>
         <Input id="email" name="email" type="email" autoComplete="email" required className="h-11" />

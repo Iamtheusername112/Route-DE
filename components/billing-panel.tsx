@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { BrandLoader, holdBrandLoader } from "@/components/brand-loader";
 import { Button } from "@/components/ui/button";
 import type { PaymentNotice } from "@/lib/billing";
 import { formatPlanPrice, plans, type PaidPlanCode } from "@/lib/plans";
@@ -58,6 +59,8 @@ export function BillingPanel({
     dismissed.current = true;
     setBanner(null);
     toast.dismiss();
+    const started = Date.now();
+    let leave = false;
     setPending(key);
     try {
       const response = await fetch(provider === "stripe" ? "/api/checkout/stripe" : "/api/checkout/flutterwave", {
@@ -80,11 +83,16 @@ export function BillingPanel({
         toast.error("Could not start checkout");
         return;
       }
+      leave = true;
+      await holdBrandLoader(started);
       window.location.assign(url);
     } catch {
       toast.error("Could not start checkout");
     } finally {
-      setPending(null);
+      if (!leave) {
+        await holdBrandLoader(started);
+        setPending(null);
+      }
     }
   }
 
@@ -97,6 +105,7 @@ export function BillingPanel({
 
   return (
     <div className="grid gap-6">
+      {pending ? <BrandLoader label="Opening checkout" /> : null}
       {banner ? (
         <article role="status" className={`rounded-xl p-5 ring-1 ${noticeClass}`}>
           <h2 className="text-lg font-semibold text-stone-950">{banner.title}</h2>
